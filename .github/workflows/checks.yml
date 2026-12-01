@@ -25,7 +25,7 @@ on:
       filenames:
         description: Space separated list of file names to check for copyright headers, for files without a usable extension
         type: string
-        default: CMakeLists.txt rules
+        default: CMakeLists.txt rules preinstall postinstall
       exclude:
         description: Extended regular expression of paths to skip in the copyright header check
         type: string
@@ -54,6 +54,8 @@ jobs:
         extre="\.($(echo "$EXTENSIONS" | tr ' ' '|'))$"
         # Dots are escaped so that e.g. CMakeLists.txt does not also match CMakeListsXtxt
         namere="^($(echo "$FILENAMES" | sed 's/\./\\./g' | tr ' ' '|'))$"
+        # Also matches e.g. .H and .CPP, and applies to the exclude pattern too
+        shopt -s nocasematch
         fail=0
         checked=0
         while IFS= read -r -d '' file; do
